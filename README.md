@@ -88,6 +88,24 @@ Nenhum arquivo `.env` vai para o GitHub, nem de exemplo: o `.gitignore` ignora t
 
 O Pix só funciona se a conta Mercado Pago da loja tiver uma **chave Pix cadastrada**.
 
+## Publicar no Railway
+
+O site se adapta sozinho ao Railway: usa o domínio público (`RAILWAY_PUBLIC_DOMAIN`), grava banco e
+fotos no volume (`RAILWAY_VOLUME_MOUNT_PATH`) e confia no proxy do Railway. Node 22 (`.node-version`).
+
+1. Em railway.com, entre com o GitHub e cadastre o cartão (faça o primeiro pagamento antes de divulgar).
+2. **New Project > Deploy from GitHub repo** > `Site-de-Vendas-de-Chuteiras`.
+3. No serviço, **Settings**: Build Command `npm run build`, Start Command `npm start`,
+   Healthcheck Path `/api/health`; em **Networking**, **Generate Domain**.
+4. Conecte um **volume** ao serviço com Mount path `/data` (sem ele os dados somem a cada deploy; o log
+   avisa com "ATENÇÃO: nenhum volume conectado").
+5. Em **Variables**: `MP_ENV`, `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `WHATSAPP_NUMBER`,
+   `ADMIN_PASSWORD` (12+ caracteres) e `SESSION_SECRET`. Não é preciso `PUBLIC_URL`, `DATABASE_PATH`,
+   `UPLOADS_DIR`, `FEEDBACK_UPLOADS_DIR` nem `TRUST_PROXY`.
+6. Webhook do Mercado Pago (produção): `https://SEU-DOMINIO/api/webhooks/mercadopago`, evento Pagamentos.
+7. Domínio próprio: **Settings > Networking > Custom Domain**, crie o registro DNS no Registro.br e
+   preencha `PUBLIC_URL=https://seudominio.com.br`.
+
 ## Publicar no Render
 
 O arquivo `render.yaml` já descreve o serviço: plano **Starter** (sempre ligado), disco permanente de

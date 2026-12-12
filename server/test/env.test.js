@@ -39,3 +39,25 @@ test("Render: usa RENDER_EXTERNAL_URL quando PUBLIC_URL está vazia", async () =
   assert.equal(c.secureCookies, true);
   assert.equal(loadConfig({ RENDER_EXTERNAL_URL: "https://x.onrender.com", PUBLIC_URL: "https://tnsports.com.br" }).publicUrl, "https://tnsports.com.br");
 });
+
+test("Railway: usa o domínio público e o volume automaticamente", async () => {
+  const { loadConfig } = await import("../config.js");
+  const c = loadConfig({ RAILWAY_ENVIRONMENT: "production", RAILWAY_PUBLIC_DOMAIN: "tn-sports.up.railway.app", RAILWAY_VOLUME_MOUNT_PATH: "/data" });
+  assert.equal(c.publicUrl, "https://tn-sports.up.railway.app");
+  assert.equal(c.webhookReachable, true);
+  assert.equal(c.secureCookies, true);
+  assert.equal(c.dbPath, "/data/tn-sports.db");
+  assert.equal(c.uploadsDir, "/data/uploads");
+  assert.equal(c.feedbackDir, "/data/feedback-uploads");
+  assert.equal(c.trustProxy, 1);
+  assert.equal(c.ephemeralStorage, false);
+  // domínio próprio em PUBLIC_URL tem prioridade
+  assert.equal(loadConfig({ RAILWAY_PUBLIC_DOMAIN: "x.up.railway.app", PUBLIC_URL: "https://tnsports.com.br" }).publicUrl, "https://tnsports.com.br");
+  // sem volume: aviso de dados temporários
+  assert.equal(loadConfig({ RAILWAY_ENVIRONMENT: "production" }).ephemeralStorage, true);
+  // fora do Railway nada muda
+  const local = loadConfig({});
+  assert.equal(local.trustProxy, false);
+  assert.equal(local.ephemeralStorage, false);
+  assert.match(local.dbPath, /data[\\/]tn-sports\.db$/);
+});

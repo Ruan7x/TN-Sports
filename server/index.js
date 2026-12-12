@@ -26,6 +26,8 @@ if (mp.configured) {
 const server = app.listen(config.port, () => {
   console.log(`TN Sports API em http://localhost:${config.port} (Mercado Pago: ${config.mpEnv})`);
   const warn = (m) => console.warn(`${m}`);
+  if (config.ephemeralStorage)
+    warn("ATENÇÃO: nenhum volume conectado no Railway — produtos, pedidos e fotos serão APAGADOS a cada atualização. Conecte um volume (Mount path: /data) ao serviço.");
   if (!config.mpAccessToken) warn("MP_ACCESS_TOKEN não definido — o checkout está desativado.");
   if (config.mpAccessToken && !config.mpWebhookSecret && config.requireSignature)
     warn("MP_WEBHOOK_SECRET não definido — webhooks serão recusados. O status do pedido ainda é confirmado pela página /pedido.");
